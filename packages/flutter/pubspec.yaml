@@ -1,6 +1,6 @@
 name: particle_overlay
 description: High-performance, cross-platform particle overlay engine for Flutter, powered by a compiled Rust core.
-version: 1.0.0
+version: 1.0.1
 homepage: https://github.com/alien-ai/particle-overlay
 
 environment:

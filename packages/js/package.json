@@ -1,6 +1,6 @@
 {
   "name": "particle-overlay",
-  "version": "1.0.0",
+  "version": "1.0.1",
   "description": "High-performance, off-thread particle overlay engine using WebAssembly and Web Workers",
   "main": "host.js",
   "type": "module",
@@ -11,6 +11,7 @@
     "host.js",
     "worker.js",
     "presets.json",
+    "README.md",
     "dist/particle_overlay.wasm"
   ],
   "keywords": [
