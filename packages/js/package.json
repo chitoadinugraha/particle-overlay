@@ -1,0 +1,25 @@
+{
+  "name": "particle-overlay",
+  "version": "1.0.0",
+  "description": "High-performance, off-thread particle overlay engine using WebAssembly and Web Workers",
+  "main": "host.js",
+  "type": "module",
+  "scripts": {
+    "test": "echo \"Error: no test specified\" && exit 0"
+  },
+  "files": [
+    "host.js",
+    "worker.js",
+    "presets.json",
+    "dist/particle_overlay.wasm"
+  ],
+  "keywords": [
+    "particles",
+    "wasm",
+    "offscreen-canvas",
+    "web-worker",
+    "overlay"
+  ],
+  "author": "Alien AI Team",
+  "license": "MIT"
+}

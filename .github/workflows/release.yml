@@ -1,0 +1,68 @@
+name: Publish Release Assets & Packages
+
+on:
+  push:
+    tags:
+      - 'v*' # Trigger when pushing version tags like v1.0.0
+
+jobs:
+  build-and-publish:
+    runs-on: ubuntu-latest
+    permissions:
+      contents: write # Required to upload GitHub release assets
+    steps:
+      # 1. Checkout codebase
+      - name: Checkout Code
+        uses: actions/checkout@v3
+
+      # 2. Setup Rust toolchain
+      - name: Install Rust
+        uses: dtolnay/rust-toolchain@stable
+
+      # 3. Cache Cargo build directories for speed
+      - name: Cache Cargo Dependencies
+        uses: actions/cache@v3
+        with:
+          path: |
+            ~/.cargo/bin/
+            ~/.cargo/registry/index/
+            ~/.cargo/registry/cache/
+            core/target/
+          key: ${{ runner.os }}-cargo-${{ hashFiles('**/Cargo.lock') }}
+
+      # 4. Install wasm-pack
+      - name: Install wasm-pack
+        run: |
+          if ! command -v wasm-pack &> /dev/null; then
+            curl https://rustwasm.github.io/wasm-pack/installer/init.sh -sSf | sh
+          fi
+
+      # 5. Run the build script to compile Rust core to WebAssembly
+      - name: Build WebAssembly Core
+        run: |
+          chmod +x scripts/build_all.sh
+          ./scripts/build_all.sh
+
+      # 6. Setup Node.js for publishing to NPM
+      - name: Setup Node.js
+        uses: actions/setup-node@v3
+        with:
+          node-version: '18'
+          registry-url: 'https://registry.npmjs.org'
+
+      # 7. Publish JS package to NPM Registry
+      - name: Publish to NPM
+        run: |
+          cd packages/js
+          npm publish
+        env:
+          NODE_AUTH_TOKEN: ${{ secrets.NPM_TOKEN }} # Set NPM_TOKEN in GitHub secrets
+
+      # 8. Create GitHub release and attach the WASM binary as a Release Asset
+      - name: Upload WASM Asset to GitHub Release
+        uses: softprops/action-gh-release@v1
+        with:
+          files: |
+            packages/js/dist/particle_overlay.wasm
+        env:
+          GITHUB_TOKEN: ${{ secrets.GITHUB_TOKEN }} # Provided automatically by GitHub Actions
